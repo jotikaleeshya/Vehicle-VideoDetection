@@ -1,0 +1,31 @@
+# Data tidak masuk git (pakai Google Drive)
+data/videos/
+data/dataset/
+data/preview/
+dist/
+
+# Model dan arsip
+*.pt
+*.onnx
+*.zip
+runs/
+
+# Video dan gambar mentah
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.jpg
+*.jpeg
+*.png
+
+# Lingkungan
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Backup
+data - Copy/
