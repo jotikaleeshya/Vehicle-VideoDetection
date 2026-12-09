@@ -27,5 +27,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Backup
+# Backup dan sementara
+data/dataset_labels_draf/
+data/dataset_duplikat/
 data - Copy/

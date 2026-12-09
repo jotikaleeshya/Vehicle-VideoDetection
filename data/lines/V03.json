@@ -1,0 +1,30 @@
+{
+  "video_id": "V03",
+  "video": "data/videos/V03.mp4",
+  "width": 1920,
+  "height": 1080,
+  "lines": [
+    {
+      "name": "arah_kiri",
+      "p1": [
+        396,
+        966
+      ],
+      "p2": [
+        670,
+        502
+      ]
+    },
+    {
+      "name": "arah_kanan",
+      "p1": [
+        1174,
+        458
+      ],
+      "p2": [
+        1914,
+        1072
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+video_id,track_id,garis,arah,kelas,frame,detik
+V01,2,kaki_atas,arah_1,car,20,0.67
+V01,4,kaki_bawah,arah_1,car,40,1.33
+V01,55,kaki_atas,arah_1,car,64,2.13
+V01,73,kaki_atas,arah_1,car,76,2.53
+V01,9,kaki_bawah,arah_1,car,84,2.80
+V01,87,kaki_atas,arah_1,car,87,2.90
+V01,15,kaki_bawah,arah_1,car,121,4.03
+V01,147,kaki_atas,arah_1,car,123,4.10
+V01,228,kaki_atas,arah_1,car,138,4.60
+V01,213,kaki_atas,arah_1,car,144,4.80
+V01,362,kaki_atas,arah_1,car,201,6.70
+V01,419,kaki_atas,arah_1,motorcycle,205,6.83
+V01,517,kaki_atas,arah_1,car,271,9.03
+V01,252,kaki_bawah,arah_1,car,283,9.43
