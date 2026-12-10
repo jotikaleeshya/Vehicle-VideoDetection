@@ -1,0 +1,4 @@
+video_id,garis,arah,motorcycle,car,bus,truck,total
+V07,kaki_atas,arah_1,39,7,0,2,48
+V07,kaki_atas,arah_2,47,6,0,1,54
+V07,SEMUA,semua,86,13,0,3,102

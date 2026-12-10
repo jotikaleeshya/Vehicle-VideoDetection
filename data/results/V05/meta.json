@@ -1,0 +1,17 @@
+{
+  "video_id": "V05",
+  "model": "models\\best.pt",
+  "conf": 0.2,
+  "iou": 0.5,
+  "agnostic_nms": true,
+  "imgsz": 1280,
+  "tracker": "bytetrack.yaml",
+  "vid_stride": 1,
+  "start_sec": 0.0,
+  "end_sec": 60.0,
+  "anchor": "bottom",
+  "deadband": 3.0,
+  "min_hits": 3,
+  "frames_processed": 812,
+  "seconds": 766
+}
