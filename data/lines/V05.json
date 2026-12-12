@@ -1,0 +1,19 @@
+{
+  "video_id": "V05",
+  "video": "data/videos/V05.mp4",
+  "width": 1920,
+  "height": 1080,
+  "lines": [
+    {
+      "name": "kaki_atas",
+      "p1": [
+        2,
+        428
+      ],
+      "p2": [
+        1430,
+        432
+      ]
+    }
+  ]
+}

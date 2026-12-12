@@ -8,6 +8,7 @@ Model hasil training Clarence (kelas 0 motorcycle,1 car,2 bus,3 truck) tinggal d
 
 Hasil di data/results/<VIDEO_ID>/ :
     summary.csv   jumlah per garis x arah x kelas
+    meta.json     pengaturan yang dipakai (model, conf, imgsz, jendela waktu) untuk laporan
     events.csv    tiap kendaraan yang menyeberang (track_id, garis, arah, kelas, frame, detik)
     overlay.mp4   video dengan garis, kotak, ID, dan hitungan berjalan (kalau --save-video)
 """
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 import time
 from pathlib import Path
@@ -41,27 +43,38 @@ def build_class_map(names: dict) -> tuple[dict[int, int], list[int] | None]:
 
 
 def draw_overlay(frame, lines, tracks, counter, tally_text):
+    H, W = frame.shape[:2]
+    fs = max(0.7, W / 1500)               # skala font mengikuti lebar video
+    th = max(2, round(fs * 2.2))
     for i, ln in enumerate(lines):
         c = COLORS[i % len(COLORS)]
         p1 = tuple(int(v) for v in ln.p1)
         p2 = tuple(int(v) for v in ln.p2)
-        cv2.line(frame, p1, p2, c, 2, cv2.LINE_AA)
+        cv2.line(frame, p1, p2, c, th, cv2.LINE_AA)
         mx, my = (p1[0] + p2[0]) // 2, (p1[1] + p2[1]) // 2
-        tip = (int(mx + ln.n[0] * 40), int(my + ln.n[1] * 40))
-        cv2.arrowedLine(frame, (mx, my), tip, c, 2, cv2.LINE_AA, tipLength=0.35)
-        cv2.putText(frame, ln.name, (mx + 8, my - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.6, c, 2, cv2.LINE_AA)
+        tip = (int(mx + ln.n[0] * 50 * fs), int(my + ln.n[1] * 50 * fs))
+        cv2.arrowedLine(frame, (mx, my), tip, c, th, cv2.LINE_AA, tipLength=0.35)
+        cv2.putText(frame, ln.name, (mx + 10, my - 10), cv2.FONT_HERSHEY_SIMPLEX, fs, (0, 0, 0), th + 3, cv2.LINE_AA)
+        cv2.putText(frame, ln.name, (mx + 10, my - 10), cv2.FONT_HERSHEY_SIMPLEX, fs, c, th, cv2.LINE_AA)
     for tid, (box, cls) in tracks.items():
         x1, y1, x2, y2 = [int(v) for v in box]
         fc = counter.final_class(tid)
         col = CLASS_COLORS.get(fc if fc >= 0 else cls, (255, 255, 255))
-        cv2.rectangle(frame, (x1, y1), (x2, y2), col, 2)
+        cv2.rectangle(frame, (x1, y1), (x2, y2), col, max(2, th - 1))
         label = f"{tid} {SHORT[CLASS_NAMES[fc]] if fc >= 0 else '?'}"
-        cv2.putText(frame, label, (x1, max(y1 - 5, 12)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, col, 2, cv2.LINE_AA)
-    y = 24
-    for text in tally_text:
-        cv2.putText(frame, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4, cv2.LINE_AA)
-        cv2.putText(frame, text, (10, y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
-        y += 22
+        cv2.putText(frame, label, (x1, max(y1 - 6, 14)), cv2.FONT_HERSHEY_SIMPLEX, fs * 0.7, (0, 0, 0), th + 2, cv2.LINE_AA)
+        cv2.putText(frame, label, (x1, max(y1 - 6, 14)), cv2.FONT_HERSHEY_SIMPLEX, fs * 0.7, col, th - 1, cv2.LINE_AA)
+    # panel hitungan: kotak gelap semi-transparan di pojok kiri atas, teks putih besar
+    if tally_text:
+        lh = int(34 * fs)
+        tw = max(cv2.getTextSize(t, cv2.FONT_HERSHEY_SIMPLEX, fs, th)[0][0] for t in tally_text)
+        x0, y0, x1, y1 = 8, 8, 8 + tw + 24, 8 + lh * len(tally_text) + 12
+        roi = frame[y0:y1, x0:x1]
+        frame[y0:y1, x0:x1] = cv2.addWeighted(roi, 0.35, roi * 0, 0.65, 0) if roi.size else roi
+        y = y0 + lh - 6
+        for text in tally_text:
+            cv2.putText(frame, text, (x0 + 12, y), cv2.FONT_HERSHEY_SIMPLEX, fs, (255, 255, 255), th, cv2.LINE_AA)
+            y += lh
     return frame
 
 
@@ -85,6 +98,10 @@ def main() -> int:
     ap.add_argument("--conf", type=float, default=0.2)
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--tracker", default="bytetrack.yaml")
+    ap.add_argument("--iou", type=float, default=0.7,
+                    help="ambang NMS. Turunkan (misal 0.5) kalau satu kendaraan terdeteksi ganda")
+    ap.add_argument("--agnostic-nms", action="store_true",
+                    help="gabungkan kotak yang menumpuk walau beda kelas (mengurangi 'dua jenis' di satu kendaraan)")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--vid-stride", type=int, default=1, help="proses tiap N frame (2 = 2x lebih cepat, kurang akurat)")
     ap.add_argument("--start-sec", type=float, default=0.0)
@@ -143,7 +160,7 @@ def main() -> int:
         if (idx - f0) % max(args.vid_stride, 1):
             continue
         res = model.track(frame, persist=True, tracker=args.tracker, conf=args.conf, imgsz=args.imgsz,
-                          classes=filt, device=args.device, verbose=False)[0]
+                          iou=args.iou, agnostic_nms=args.agnostic_nms, classes=filt, device=args.device, verbose=False)[0]
         tracks = {}
         b = res.boxes
         if b is not None and b.id is not None:
@@ -190,6 +207,12 @@ def main() -> int:
                 for n in CLASS_NAMES:
                     grand[n] += c[n]
         w.writerow([vid, "SEMUA", "semua"] + [grand[n] for n in CLASS_NAMES] + [sum(grand.values())])
+
+    meta = {"video_id": vid, "model": str(args.model), "conf": args.conf, "iou": args.iou, "agnostic_nms": args.agnostic_nms, "imgsz": args.imgsz,
+            "tracker": args.tracker, "vid_stride": args.vid_stride, "start_sec": args.start_sec,
+            "end_sec": args.end_sec, "anchor": args.anchor, "deadband": args.deadband,
+            "min_hits": args.min_hits, "frames_processed": done, "seconds": round(time.time() - t0)}
+    (out_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     print(f"\nSelesai {done} frame dalam {time.time() - t0:.0f} detik.")
     print(f"{'garis':<18}{'arah':<8}" + "".join(f"{n[:5]:>8}" for n in CLASS_NAMES) + f"{'total':>8}")
