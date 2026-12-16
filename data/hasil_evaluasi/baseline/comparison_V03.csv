@@ -1,0 +1,15 @@
+video_id,garis,arah,kelas,manual,sistem,selisih,persen,hasil
+V03,SEMUA,semua,motorcycle,19,9,-10,53,TIDAK
+V03,SEMUA,semua,car,180,160,-20,11,LOLOS
+V03,SEMUA,semua,bus,0,1,1,,LOLOS
+V03,SEMUA,semua,truck,56,5,-51,91,TIDAK
+V03,arah_kanan,arah_1,motorcycle,9,2,-7,78,TIDAK
+V03,arah_kanan,arah_1,car,117,80,-37,32,TIDAK
+V03,arah_kanan,arah_1,bus,0,1,1,,LOLOS
+V03,arah_kanan,arah_1,truck,37,2,-35,95,TIDAK
+V03,arah_kiri,arah_1,motorcycle,7,5,-2,29,LOLOS
+V03,arah_kiri,arah_1,car,29,33,4,14,LOLOS
+V03,arah_kiri,arah_1,truck,5,3,-2,40,LOLOS
+V03,arah_kiri,arah_2,motorcycle,3,2,-1,33,LOLOS
+V03,arah_kiri,arah_2,car,34,47,13,38,TIDAK
+V03,arah_kiri,arah_2,truck,14,0,-14,100,TIDAK
