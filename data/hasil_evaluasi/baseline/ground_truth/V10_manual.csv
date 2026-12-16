@@ -1,0 +1,7 @@
+video_id,garis,arah,motorcycle,car,bus,truck,catatan
+V10,kaki_kiri,arah_1,5,0,0,5,
+V10,kaki_kiri,arah_2,56,4,0,9,
+V10,kaki_atas,arah_1,23,0,0,1,
+V10,kaki_atas,arah_2,30,0,0,1,
+V10,kaki_kanan,arah_1,75,4,0,9,
+V10,kaki_kanan,arah_2,18,0,0,6,
