@@ -1,0 +1,17 @@
+{
+  "video_id": "V10",
+  "model": "C:\\proyek-kendaraan\\best_v2.pt",
+  "conf": 0.2,
+  "iou": 0.5,
+  "agnostic_nms": true,
+  "imgsz": 1280,
+  "tracker": "bytetrack.yaml",
+  "vid_stride": 1,
+  "start_sec": 510.0,
+  "end_sec": 810.0,
+  "anchor": "bottom",
+  "deadband": 3.0,
+  "min_hits": 3,
+  "frames_processed": 9000,
+  "seconds": 238
+}
