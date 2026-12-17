@@ -59,13 +59,15 @@ def judge(sys_n: int, man_n: int, tol_pct: float, tol_abs: int, small: int):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--video-id", required=True)
+    ap.add_argument("--gt-suffix", default="", help="pakai hitungan manual <VID>_manual<suffix>.csv, mis. _v2")
+    ap.add_argument("--results-name", default=None, help="nama folder di data/results (default = video-id), mis. V03_baseline")
     ap.add_argument("--tol-pct", type=float, default=15.0)
     ap.add_argument("--tol-abs", type=int, default=3)
     ap.add_argument("--small", type=int, default=20, help="di bawah jumlah ini, selisih absolut juga boleh dipakai")
     args = ap.parse_args()
 
-    rdir = ROOT / "data" / "results" / args.video_id
-    sp, mp = rdir / "summary.csv", ROOT / "data" / "ground_truth" / f"{args.video_id}_manual.csv"
+    rdir = ROOT / "data" / "results" / (args.results_name or args.video_id)
+    sp, mp = rdir / "summary.csv", ROOT / "data" / "ground_truth" / f"{args.video_id}_manual{args.gt_suffix}.csv"
     for p in (sp, mp):
         if not p.exists():
             raise SystemExit(f"File tidak ada: {p}")
@@ -129,7 +131,7 @@ def main() -> int:
         ptxt = "-" if r[7] == "" else f"{r[7]}%"
         print(f"{r[1]:<16}{r[2]:<8}{r[3]:<12}{r[4]:>7}{r[5]:>8}{r[6]:>+9}{ptxt:>8}  {r[8]}")
 
-    out = rdir / "comparison.csv"
+    out = rdir / f"comparison{args.gt_suffix}.csv"
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["video_id", "garis", "arah", "kelas", "manual", "sistem", "selisih", "persen", "hasil"])

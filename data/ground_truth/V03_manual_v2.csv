@@ -1,0 +1,5 @@
+video_id,garis,arah,motorcycle,car,bus,truck,catatan
+V03,arah_kiri,arah_1,7,33,0,2,
+V03,arah_kiri,arah_2,3,48,0,0,1 bajai as car & kadang motor suka kedetect as car & pickup car suka ke detect 2 (depan belakang)
+V03,arah_kanan,arah_1,9,149,0,0, yang di sudut layar kendaraan terpotong jadi kotak hilang saat sudah ditengah-tengah garis
+V03,arah_kanan,arah_2,0,0,0,0,

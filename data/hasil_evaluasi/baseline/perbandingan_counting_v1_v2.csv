@@ -1,0 +1,5 @@
+video_id,model,motorcycle,car,bus,truck,total
+V03,v1 (models/best.pt),9,160,1,5,175
+V03,v2 (best_v2.pt),11,160,2,2,175
+V10,v1 (models/best.pt),203,18,1,16,238
+V10,v2 (best_v2.pt),191,17,1,28,237
