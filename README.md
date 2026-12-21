@@ -74,3 +74,39 @@ python scripts/00_check_env.py
 ```
 
 Kalau ada `[X]` di hasil cek (misalnya versi ultralytics berbeda), perbaiki dulu.
+
+## 6. Alur kerja dan panduan
+
+| Tahap | Isi | Panduan |
+|---|---|---|
+| Data lokal | pilih video, ekstrak frame, pre-label, koreksi, paket dataset | [`docs/PANDUAN_DATA_LOKAL.md`](docs/PANDUAN_DATA_LOKAL.md), [`docs/PANDUAN_ANOTASI.md`](docs/PANDUAN_ANOTASI.md), [`docs/PANDUAN_CVAT.md`](docs/PANDUAN_CVAT.md) |
+| Training | UA-DETRAC + data lokal → `best.pt` | [`training/README.md`](training/README.md), [`docs/TRAINING.md`](docs/TRAINING.md) |
+| Garis + counting | `09_pick_line.py`, `10_count.py` | [`docs/PANDUAN_COUNTING.md`](docs/PANDUAN_COUNTING.md) |
+| Hitung manual | `11_make_gt_template.py` | [`docs/PANDUAN_HITUNG_MANUAL.md`](docs/PANDUAN_HITUNG_MANUAL.md) |
+| Evaluasi | `12_compare.py` | [`docs/PANDUAN_COUNTING.md`](docs/PANDUAN_COUNTING.md), [`docs/HASIL_EVALUASI.md`](docs/HASIL_EVALUASI.md) |
+
+Contoh menjalankan counting di video test dengan model hasil training:
+
+```bash
+python scripts/10_count.py --video data/videos/V03.mp4 --video-id V03 --model models/best.pt \
+    --imgsz 1280 --iou 0.5 --agnostic-nms --device 0 --save-video
+python scripts/12_compare.py --video-id V03 --gt-suffix _v2
+```
+
+## 7. Ringkasan hasil
+
+Hitungan sistem vs hitung manual, total semua garis dan arah. LOLOS = selisih ≤ 15%, atau ≤ 3
+kendaraan kalau hitungan manual < 20.
+
+| Video (split) | Model | motorcycle | car | bus | truck |
+|---|---|---|---|---|---|
+| V05 (val) | v1 | LOLOS | LOLOS | LOLOS | LOLOS |
+| V07 (val) | v1 | LOLOS | LOLOS | LOLOS | LOLOS |
+| V03 (test) | v1 | TIDAK | TIDAK | LOLOS | LOLOS |
+| V03 (test) | v2 | TIDAK | TIDAK | LOLOS | LOLOS |
+| V10 (test) | v1 | LOLOS | TIDAK | LOLOS | TIDAK |
+| V10 (test) | v2 | LOLOS | TIDAK | LOLOS | LOLOS |
+
+Test memakai hitung manual versi 2 (`_manual_v2.csv`). Angka lengkap, penjelasan, dan
+keterbatasannya ada di [`docs/HASIL_EVALUASI.md`](docs/HASIL_EVALUASI.md). Metrik detektor (mAP)
+ada di [`docs/TRAINING.md`](docs/TRAINING.md).
