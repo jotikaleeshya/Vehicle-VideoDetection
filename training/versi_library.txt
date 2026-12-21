@@ -1,0 +1,18 @@
+=== CEK ENVIRONMENT (Tahap 0) ===
+Tanggal          : 2026-11-25 19:15
+OS               : Windows-11-10.0.26200-SP0
+Python           : 3.12.10
+torch            : 2.11.0+cu128
+CUDA (build)     : 12.8
+CUDA tersedia    : True
+GPU              : NVIDIA GeForce RTX 5060 Ti
+Compute capability: sm_120
+VRAM             : 15.9 GB
+Arch didukung    : ['sm_75', 'sm_80', 'sm_86', 'sm_90', 'sm_100', 'sm_120']
+Tes matmul GPU   : OK (checksum -80885.39)
+ultralytics      : 8.4.218
+opencv           : 5.1.0
+
+=== UNTUK JOTIKA ===
+Pasang versi yang sama:  pip install ultralytics==8.4.218
+(Jotika cukup torch versi CPU di laptop; yang wajib sama adalah ultralytics.)
