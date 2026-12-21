@@ -1,3 +1,8 @@
+"""Dashboard: penghitung kendaraan per jenis dari video (YOLO + ByteTrack + garis virtual).
+
+Halaman utama membaca hasil yang SUDAH dihitung (cepat, tidak butuh model).
+Tab terakhir memungkinkan mengunggah klip pendek (lambat, hanya di CPU).
+"""
 from __future__ import annotations
 
 import sys
