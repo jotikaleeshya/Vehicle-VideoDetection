@@ -59,7 +59,7 @@ Setelah itu coba lagi `streamlit run dashboard/app.py`: videonya sudah tampil da
 
 ```powershell
 $env:HF_TOKEN = "hf_tokenWriteMu"
-python dashboard/tools/upload_assets.py --repo USERNAMEMU/vehicle-counting-assets --model C:\path\best_v2.pt --model C:\path\best.pt
+python dashboard/tools/upload_assets.py --repo USERNAMEMU/traffictally-assets --model C:\path\best_v2.pt --model C:\path\best.pt
 ```
 
 Repo dibuat **privat** otomatis. Satu lagi: buat token kedua bertipe **Read** untuk dipakai server (jangan pakai token Write di server).
@@ -89,7 +89,7 @@ Buka Pull Request, merge ke `main` (atau deploy langsung dari branch `dashboard`
 4. **Advanced settings**: Python version **3.11**, lalu isi Secrets:
 
 ```toml
-HF_REPO = "USERNAMEMU/vehicle-counting-assets"
+HF_REPO = "USERNAMEMU/traffictally-assets"
 HF_TOKEN = "hf_tokenReadMu"
 ENABLE_UPLOAD = "true"
 ```
@@ -111,6 +111,6 @@ ENABLE_UPLOAD = "true"
 
 - **Hak cipta video.** Video sumbernya berlisensi standar YouTube. Video demo yang tampil di aplikasi publik bisa dilihat siapa saja. Pertimbangkan: klip tetap pendek, cantumkan kanal sumber (ada di `data/sumber_video.csv`), atau jadikan aplikasi privat (Settings > Sharing, undang email penguji).
 - **Hasil v2 di video test adalah ronde kedua**, bukan uji independen. Kalimat ini sudah ada di tab Ringkasan, jangan dihapus.
-- **Mode unggah** memakai satu garis horizontal dan hanya 3 sampai 15 detik. Hasilnya tidak sebanding dengan evaluasi di V03 dan V10 yang memakai garis per kaki persimpangan.
+- **Mode unggah** hanya memproses 3 sampai 15 detik dengan garis yang kamu atur sendiri di tabel (nama, titik awal dan akhir dalam persen). Angkanya bukan evaluasi, jadi jangan dibandingkan dengan hasil resmi V03 dan V10.
 - Mode unggah belum diuji dengan bobot model asli di sini (hanya dengan model tiruan). Coba sekali di laptop sebelum presentasi.
 - Alternatif kalau memori Streamlit tidak cukup: **Hugging Face Spaces** (CPU gratis dengan RAM lebih besar). Kode `app.py` yang sama bisa dipakai, tinggal buat Space bertipe Streamlit.

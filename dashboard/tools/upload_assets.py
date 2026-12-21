@@ -2,7 +2,7 @@
 
 Sekali saja: buat token di https://huggingface.co/settings/tokens (tipe Write), lalu
     $env:HF_TOKEN = "hf_..."
-    python dashboard/tools/upload_assets.py --repo USERNAME/vehicle-counting-assets --model C:\\proyek\\best_v2.pt --model C:\\proyek\\best.pt
+    python dashboard/tools/upload_assets.py --repo USERNAME/traffictally-assets --model C:\\proyek\\best_v2.pt --model C:\\proyek\\best.pt
 Semua file di dashboard/assets/*.mp4 ikut diunggah.
 """
 import argparse

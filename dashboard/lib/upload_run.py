@@ -20,7 +20,45 @@ from counting_core import DIRS, Line, LineCounter  # noqa: E402
 CLASS_NAMES = ["motorcycle", "car", "bus", "truck"]
 SHORT = {"motorcycle": "mtr", "car": "car", "bus": "bus", "truck": "trk"}
 COLORS = {0: (0, 200, 255), 1: (0, 255, 0), 2: (255, 128, 0), 3: (0, 0, 255)}  # BGR
-DIR_LABEL = {DIRS[0]: "naik (arah_1)", DIRS[1]: "turun (arah_2)"}
+LINE_COLORS = [(0, 255, 255), (255, 0, 255), (0, 165, 255), (0, 255, 0), (255, 128, 0)]  # BGR, sama seperti 10_count.py
+
+
+def lines_from_table(rows, W: int, H: int) -> tuple[list[Line], list[str]]:
+    """rows: iterable of dict(name, x1, y1, x2, y2) dengan koordinat dalam PERSEN (0-100)."""
+    lines, errors, seen = [], [], set()
+    for i, r in enumerate(rows, 1):
+        name = str(r.get("name") or "").strip()
+        try:
+            x1, y1, x2, y2 = (float(r[k]) for k in ("x1", "y1", "x2", "y2"))
+        except (TypeError, ValueError, KeyError):
+            errors.append(f"Baris {i}: koordinat belum lengkap")
+            continue
+        if not name:
+            errors.append(f"Baris {i}: nama garis kosong")
+        elif name in seen:
+            errors.append(f"Baris {i}: nama '{name}' dobel")
+        elif abs(x1 - x2) + abs(y1 - y2) < 1:
+            errors.append(f"Baris {i}: garis '{name}' terlalu pendek")
+        else:
+            seen.add(name)
+            lines.append(Line(name, (x1 / 100 * W, y1 / 100 * H), (x2 / 100 * W, y2 / 100 * H)))
+    return lines, errors
+
+
+def draw_lines(frame, lines) -> None:
+    """Garis, nama, dan panah arah_1 (sama seperti 10_count.py)."""
+    fs = max(0.7, frame.shape[1] / 1500)
+    th = max(2, round(fs * 2.2))
+    for i, ln in enumerate(lines):
+        c = LINE_COLORS[i % len(LINE_COLORS)]
+        p1 = tuple(int(v) for v in ln.p1)
+        p2 = tuple(int(v) for v in ln.p2)
+        cv2.line(frame, p1, p2, c, th, cv2.LINE_AA)
+        mx, my = (p1[0] + p2[0]) // 2, (p1[1] + p2[1]) // 2
+        tip = (int(mx + ln.n[0] * 50 * fs), int(my + ln.n[1] * 50 * fs))
+        cv2.arrowedLine(frame, (mx, my), tip, c, th, cv2.LINE_AA, tipLength=0.35)
+        cv2.putText(frame, ln.name, (mx + 10, my - 10), cv2.FONT_HERSHEY_SIMPLEX, fs, (0, 0, 0), th + 3, cv2.LINE_AA)
+        cv2.putText(frame, ln.name, (mx + 10, my - 10), cv2.FONT_HERSHEY_SIMPLEX, fs, c, th, cv2.LINE_AA)
 
 
 def load_model(path: str):
@@ -41,7 +79,7 @@ def to_h264(src: Path, dst: Path) -> None:
                    check=True, capture_output=True)
 
 
-def run(model, video_path: str, line_y: float, seconds: float, imgsz: int, stride: int,
+def run(model, video_path: str, lines: list[Line], seconds: float, imgsz: int, stride: int,
         conf: float = 0.2, iou: float = 0.5, progress=None) -> dict:
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
@@ -49,9 +87,7 @@ def run(model, video_path: str, line_y: float, seconds: float, imgsz: int, strid
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
     W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     last = int(seconds * fps)
-    y = H * line_y
-    line = Line("garis", (0.0, y), (float(W), y))
-    counter = LineCounter([line])
+    counter = LineCounter(lines)
     model.predictor = None  # tracker baru untuk tiap klip
 
     tmp = Path(tempfile.mkdtemp())
@@ -79,7 +115,7 @@ def run(model, video_path: str, line_y: float, seconds: float, imgsz: int, strid
                 tracks[tid] = (box, c)
         done += 1
         tally = counter.tally(CLASS_NAMES)
-        _draw(frame, line, tracks, counter, tally)
+        _draw(frame, lines, tracks, counter, tally)
         writer.write(cv2.resize(frame, size) if scale < 1 else frame)
         if progress:
             progress(min(done / todo, 1.0))
@@ -87,15 +123,16 @@ def run(model, video_path: str, line_y: float, seconds: float, imgsz: int, strid
     writer.release()
     to_h264(raw, out)
     tally = counter.tally(CLASS_NAMES)
-    table = {DIR_LABEL[d]: {n: tally[("garis", d)][n] for n in CLASS_NAMES} for d in DIRS}
+    table = [{"garis": ln.name, "arah": d, **{n: tally[(ln.name, d)][n] for n in CLASS_NAMES},
+              "total": sum(tally[(ln.name, d)].values())} for ln in lines for d in DIRS]
     return {"video": str(out), "table": table, "frames": done, "fps": fps, "size": (W, H)}
 
 
-def _draw(frame, line, tracks, counter, tally):
+def _draw(frame, lines, tracks, counter, tally):
     H, W = frame.shape[:2]
     fs = max(0.7, W / 1500)
     th = max(2, round(fs * 2.2))
-    cv2.line(frame, (0, int(line.p1[1])), (W, int(line.p1[1])), (0, 255, 255), th, cv2.LINE_AA)
+    draw_lines(frame, lines)
     for tid, (box, c) in tracks.items():
         x1, y1, x2, y2 = [int(v) for v in box]
         fc = counter.final_class(tid)
@@ -103,10 +140,11 @@ def _draw(frame, line, tracks, counter, tally):
         cv2.rectangle(frame, (x1, y1), (x2, y2), col, max(2, th - 1))
         label = f"{tid} {SHORT[CLASS_NAMES[fc]] if fc >= 0 else '?'}"
         cv2.putText(frame, label, (x1, max(y1 - 6, 14)), cv2.FONT_HERSHEY_SIMPLEX, fs * 0.7, col, th - 1, cv2.LINE_AA)
-    y = 36
-    for d in DIRS:
-        c: Counter = tally[("garis", d)]
-        text = f"{DIR_LABEL[d]}: " + " ".join(f"{SHORT[n]}={c[n]}" for n in CLASS_NAMES)
-        cv2.putText(frame, text, (12, y), cv2.FONT_HERSHEY_SIMPLEX, fs, (0, 0, 0), th + 3, cv2.LINE_AA)
-        cv2.putText(frame, text, (12, y), cv2.FONT_HERSHEY_SIMPLEX, fs, (255, 255, 255), th, cv2.LINE_AA)
-        y += int(36 * fs)
+    y = int(36 * fs)
+    for ln in lines:
+        for d in DIRS:
+            c: Counter = tally[(ln.name, d)]
+            text = f"{ln.name} {d}: " + " ".join(f"{SHORT[n]}={c[n]}" for n in CLASS_NAMES)
+            cv2.putText(frame, text, (12, y), cv2.FONT_HERSHEY_SIMPLEX, fs * 0.8, (0, 0, 0), th + 3, cv2.LINE_AA)
+            cv2.putText(frame, text, (12, y), cv2.FONT_HERSHEY_SIMPLEX, fs * 0.8, (255, 255, 255), th, cv2.LINE_AA)
+            y += int(34 * fs)
