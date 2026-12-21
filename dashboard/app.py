@@ -1,8 +1,3 @@
-"""Dashboard: penghitung kendaraan per jenis dari video (YOLO + ByteTrack + garis virtual).
-
-Halaman utama membaca hasil yang SUDAH dihitung (cepat, tidak butuh model).
-Tab terakhir memungkinkan mengunggah klip pendek (lambat, hanya di CPU).
-"""
 from __future__ import annotations
 
 import sys
@@ -27,7 +22,7 @@ h1, h2 = st.columns([1, 9], vertical_alignment="center")
 h1.image(str(D.STATIC / "logo.png"), width=88)
 h2.title("TrafficTally")
 st.caption("Counting vehicles by type from traffic video. YOLO26s → ByteTrack → virtual counting lines, "
-           "evaluated on video alone, no IoT hardware. Deep Learning course, BINUS.")
+           "evaluated on video alone, no IoT hardware.")
 
 tab_over, tab_demo, tab_cmp, tab_model, tab_up = st.tabs(
     ["Ringkasan", "Demo hasil", "Baseline vs v2", "Model", "Coba video sendiri"])
@@ -38,11 +33,7 @@ with tab_over:
     ok_v, _ = D.pass_counts("v2")
     t10b, t10v = D.class_table("V10", "baseline"), D.class_table("V10", "v2")
     c1, c2, c3 = st.columns(3)
-    if not t10v.empty:
-        tr = t10v[t10v["kelas"] == "truck"].iloc[0]
-        trb = t10b[t10b["kelas"] == "truck"].iloc[0]
-        c1.metric("Truk terhitung di V10 (model v2)", f"{int(tr['sistem'])} dari {int(tr['manual'])}",
-                  f"baseline {int(trb['sistem'])} dari {int(trb['manual'])}", delta_color="off")
+    c1.metric("Video test", "2", "V03 dan V10", delta_color="off")
     c2.metric("Cek kelas lolos (V03 + V10)", f"{ok_v} dari {tot}", f"baseline {ok_b} dari {tot}", delta_color="off")
     c3.metric("Kelas kendaraan", "4", "motor, mobil, bus, truk", delta_color="off")
 
@@ -55,7 +46,7 @@ with tab_over:
         st.subheader("Jawaban singkat")
         st.markdown(
             "- Ya, dengan detektor + tracker + garis virtual.\n"
-            "- Hasil terbaik: truk terhitung tepat di V10 setelah label diperbaiki (model v2).\n"
+            "- Model v2 lebih baik untuk campuran jenis kendaraan: 5 dari 8 cek kelas lolos, baseline 4 dari 8.\n"
             "- Error terbesar yang tersisa datang dari **sudut kamera** (kendaraan terpotong di tepi frame), bukan model.")
     with right:
         st.subheader("Alur sistem")
