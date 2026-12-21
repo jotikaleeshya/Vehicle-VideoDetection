@@ -167,20 +167,6 @@ with tab_model:
         st.caption("Metrik validasi naik-turun antar epoch lebih besar daripada selisih antara kedua model.")
 
 # ---------------------------------------------------------------- Upload
-def _sample_lines(kind: str) -> list[dict]:
-    """Isi awal tabel garis. Garis contoh dikonversi dari piksel (data/lines/*.json) ke persen."""
-    import json
-    vid = {"Garis contoh V10 (3 kaki)": "V10", "Garis contoh V03": "V03"}.get(kind)
-    f = D.ROOT / "data" / "lines" / f"{vid}.json" if vid else None
-    if f is not None and f.exists():
-        j = json.loads(f.read_text(encoding="utf-8"))
-        W, H = j["width"], j["height"]
-        return [{"name": l["name"], "x1": round(l["p1"][0] / W * 100), "y1": round(l["p1"][1] / H * 100),
-                 "x2": round(l["p2"][0] / W * 100), "y2": round(l["p2"][1] / H * 100)} for l in j["lines"]]
-    return [{"name": "garis_1", "x1": 5, "y1": 55, "x2": 95, "y2": 55}]
-
-
-
 with tab_up:
     if not upload_enabled():
         st.info("Mode unggah dimatikan di server ini. Gunakan tab 'Demo hasil'.")
@@ -197,14 +183,11 @@ with tab_up:
             seconds = c2.slider("Durasi diproses (detik)", 3, 15, 8)
             imgsz = c3.selectbox("Ukuran input", [1280, 960, 640], help="1280 sesuai pelatihan. Lebih kecil = lebih cepat, kurang akurat.")
             stride = c4.selectbox("Proses tiap N frame", [1, 2, 3], help="2 atau 3 lebih cepat tapi bisa melewatkan kendaraan.")
-            st.markdown("**Garis hitung.** Tiap baris = satu garis. Koordinat dalam persen lebar/tinggi frame "
+            st.markdown("**Garis hitung awal.** Tiap baris = satu garis. Koordinat dalam persen lebar/tinggi frame "
                         "(x: 0 kiri sampai 100 kanan, y: 0 atas sampai 100 bawah). Tambah baris dengan klik di baris kosong "
                         "paling bawah tabel. Panah di pratinjau menunjuk sisi **arah_1**. Tukar titik awal dan akhir kalau mau membalik arah.")
-            sample = st.selectbox("Mulai dari", ["Satu garis horizontal", "Garis contoh V10 (3 kaki)", "Garis contoh V03"])
-            if st.session_state.get("_line_sample") != sample:
-                st.session_state["_line_sample"] = sample
-                st.session_state["_line_rows"] = _sample_lines(sample)
-                st.session_state.pop("line_editor", None)
+            if "_line_rows" not in st.session_state:
+                st.session_state["_line_rows"] = [{"name": "garis_1", "x1": 5, "y1": 55, "x2": 95, "y2": 55}]
             rows = st.data_editor(
                 pd.DataFrame(st.session_state["_line_rows"]), num_rows="dynamic", key="line_editor", width="stretch",
                 column_config={"name": st.column_config.TextColumn("Nama garis"),
