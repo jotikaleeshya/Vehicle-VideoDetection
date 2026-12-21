@@ -40,3 +40,37 @@ val dan test hanya dari video YouTube; nama file frame `V03_000125.jpg`.
 | Clarence | data UA-DETRAC, penggabungan dataset, training detektor, analisis error |
 | Aika | README dan dokumentasi repo, arsip hasil evaluasi model v2 |
 | Kezia | panduan counting, ringkasan hasil evaluasi, arsip hasil evaluasi baseline |
+
+## 4. Struktur repo
+
+```
+scripts/                 pipeline data lokal + counting (00-12)
+training/                training detektor (tahap0-7, dijalankan di folder kerja terpisah)
+docs/                    panduan dan penjelasan (lihat bagian 6)
+data/
+  sumber_video.csv       daftar video, link, lisensi, split
+  lines/                 garis virtual per video (<VIDEO_ID>.json)
+  ground_truth/          hitung manual (<VIDEO_ID>_manual.csv, _manual_v2.csv) + windows.csv
+  results/               hasil counting per video (summary, events, meta, comparison)
+  hasil_evaluasi/        arsip evaluasi: baseline/ (model v1) dan model_v2/
+  videos/                video mentah            (TIDAK di git)
+  dataset/               frame + label YOLO      (TIDAK di git)
+models/                  best.pt                 (TIDAK di git, ambil dari Google Drive)
+```
+
+Video, gambar, dataset, dan model (`.pt`) tidak masuk git. Semuanya ada di Google Drive tim.
+
+## 5. Setup
+
+```bash
+python -m venv .venv
+# Windows:  .venv\Scripts\activate        macOS/Linux:  source .venv/bin/activate
+
+# Tanpa GPU: pasang torch versi CPU dulu
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+
+python scripts/00_check_env.py
+```
+
+Kalau ada `[X]` di hasil cek (misalnya versi ultralytics berbeda), perbaiki dulu.
