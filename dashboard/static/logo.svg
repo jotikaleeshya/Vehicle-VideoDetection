@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Traffic counting logo: a detected vehicle crossing a count line">
+  <rect width="512" height="512" rx="112" fill="#0F1722"/>
+  <!-- road edges -->
+  <path d="M148 40 L96 472 M364 40 L416 472" stroke="#2B3C55" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- lane dashes -->
+  <path d="M256 56 V108 M256 148 V200 M256 408 V460" stroke="#2B3C55" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <!-- vehicle (top view) -->
+  <rect x="206" y="172" width="100" height="164" rx="30" fill="#7C8CA6"/>
+  <rect x="222" y="196" width="68" height="38" rx="10" fill="#0F1722" opacity="0.55"/>
+  <rect x="222" y="284" width="68" height="30" rx="10" fill="#0F1722" opacity="0.35"/>
+  <!-- detection brackets -->
+  <g stroke="#36C6F0" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M178 218 V158 H238"/>
+    <path d="M334 218 V158 H274"/>
+    <path d="M178 290 V350 H238"/>
+    <path d="M334 290 V350 H274"/>
+  </g>
+  <!-- count line -->
+  <path d="M64 296 H448" stroke="#FFB020" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="256" cy="350" r="15" fill="#FFB020"/>
+</svg>

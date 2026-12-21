@@ -1,0 +1,11 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit>=1.50
+pandas
+opencv-python-headless
+imageio-ffmpeg
+huggingface_hub
+torch
+torchvision
+ultralytics==8.4.218
+lap
+pyyaml
