@@ -72,3 +72,51 @@ Argumen penting:
 > `conf` atau argumen lain berdasarkan hasil test. Menyetel berdasarkan test membuat hasil evaluasi
 > tidak jujur.
 
+## 3. Hitung manual dan bandingkan (`11_make_gt_template.py`, `12_compare.py`)
+
+Cara mengisi hitung manual ada di [`PANDUAN_HITUNG_MANUAL.md`](PANDUAN_HITUNG_MANUAL.md).
+Setelah lembar manual terisi:
+
+```bash
+python scripts/12_compare.py --video-id V03                    # pakai V03_manual.csv
+python scripts/12_compare.py --video-id V03 --gt-suffix _v2    # pakai V03_manual_v2.csv
+python scripts/12_compare.py --video-id V03 --results-name V03_baseline --gt-suffix _v2
+```
+
+- `--gt-suffix _v2` memakai hitung manual versi 2.
+- `--results-name` memilih folder hasil lain di `data/results/`, misalnya hasil model lama
+  (`V03_baseline`).
+- Sistem hanya menghitung kejadian di dalam jendela waktu yang tercatat di
+  `data/ground_truth/windows.csv`, jadi jendela manual boleh lebih pendek dari jendela yang
+  dijalankan sistem.
+
+Kriteria **LOLOS** per baris: selisih ≤ 15%, atau selisih ≤ 3 kendaraan kalau hitungan manual < 20.
+Bisa diubah dengan `--tol-pct`, `--tol-abs`, dan `--small`, tapi untuk laporan tetap pakai default.
+
+## 4. Arti file hasil
+
+Semua ada di `data/results/<VIDEO_ID>/`.
+
+| File | Isi |
+|---|---|
+| `summary.csv` | jumlah per garis × arah × kelas, ditambah baris `SEMUA` (total semua garis) |
+| `events.csv` | satu baris per kendaraan yang menyeberang: `track_id`, `garis`, `arah`, `kelas`, `frame`, `detik` |
+| `meta.json` | pengaturan yang dipakai (model, conf, iou, imgsz, jendela waktu, jumlah frame, durasi proses). **Cek file ini dulu** sebelum memakai angka hasil |
+| `comparison.csv` | hasil `12_compare.py` dengan hitung manual versi 1 |
+| `comparison_v2.csv` | hasil `12_compare.py` dengan hitung manual versi 2 |
+| `overlay.mp4` | video dengan garis, kotak, ID track, dan hitungan berjalan (tidak di git) |
+
+Kolom `comparison*.csv`:
+
+| Kolom | Arti |
+|---|---|
+| `manual` | hitungan manual |
+| `sistem` | hitungan sistem |
+| `selisih` | sistem − manual (negatif = sistem kurang menghitung) |
+| `persen` | \|selisih\| / manual × 100; kosong kalau manual = 0 |
+| `hasil` | `LOLOS` atau `TIDAK` |
+
+Untuk akurasi per kelas di laporan: **akurasi counting = 100% − persen**.
+Contoh: manual 207, sistem 191 → selisih 16 (8%) → akurasi 92%.
+
+Penjelasan hasil yang sudah ada ada di [`HASIL_EVALUASI.md`](HASIL_EVALUASI.md).
