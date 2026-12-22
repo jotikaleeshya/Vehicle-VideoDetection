@@ -16,7 +16,7 @@ MODEL_DIRS = {"baseline": "baseline", "v2": "model_v2"}
 MODEL_LABEL = {"baseline": "Baseline (v1)", "v2": "Model v2"}
 VIDEO_INFO = {
     "V10": "Persimpang 3 arah, banyak motor dan truk (video test)",
-    "V03": "Persimpangan 3 arah, India, siang (video test)",
+    "V03": "Persimpangan 3 arah, Thailand, siang (video test)",
     "V07": "Jalan 2 arah, siang (video validasi)",
     "V05": "Jalan 2 jalur 1 arah, truk dan motor (video validasi)",
 }
